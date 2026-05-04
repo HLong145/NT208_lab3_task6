@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 6 Demo - Backend Proxy + OpenStreetMap</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08101f;
+      --bg-soft: #0f172a;
+      --panel: rgba(15, 23, 42, 0.82);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-strong: #0f766e;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --shadow: 0 20px 50px rgba(2, 6, 23, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(20, 184, 166, 0.18), transparent 34%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 26%),
+        linear-gradient(180deg, #08101f 0%, #0f172a 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1140px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+      gap: 1.25rem;
+      align-items: stretch;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel {
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy::after {
+      content: '';
+      position: absolute;
+      inset: auto -80px -110px auto;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.24), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 184, 166, 0.22);
+      color: #7dd3fc;
+      background: rgba(2, 6, 23, 0.35);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.05em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 62ch;
+    }
+
+    .hero-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.35rem;
+    }
+
+    .mini-card {
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(2, 6, 23, 0.26);
+      padding: 0.9rem;
+    }
+
+    .mini-card span {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .hero-side {
+      padding: 1.25rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: fit-content;
+      padding: 0.5rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.12);
+      color: #99f6e4;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 1.25rem;
+    }
+
+    .content {
+      padding: 1.5rem;
+    }
+
+    .section-title {
+      margin: 0 0 0.9rem;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--ink);
+      font: inherit;
+      padding: 0.95rem 1rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      border-color: rgba(20, 184, 166, 0.8);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    button, .link-button {
+      border: 0;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    button {
+      color: #042f2e;
+      background: linear-gradient(135deg, #5eead4 0%, #14b8a6 100%);
+      box-shadow: 0 10px 24px rgba(20, 184, 166, 0.25);
+    }
+
+    button:hover, .link-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .link-button {
+      color: var(--ink);
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 1rem 0 1.1rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 999px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(148, 163, 184, 0.08);
+      color: #cbd5e1;
+    }
+
+    .status-badge[data-tone='success'] {
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.22);
+    }
+
+    .status-badge[data-tone='working'] {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.24);
+    }
+
+    .status-badge[data-tone='error'] {
+      color: #fecdd3;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.24);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(2, 6, 23, 0.28);
+      padding: 0.85rem;
+      min-height: 88px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 0;
+      min-height: 300px;
+      padding: 1rem;
+      border-radius: 18px;
+      background: #020617;
+      color: #e2e8f0;
+      overflow: auto;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .aside {
+      padding: 1.5rem;
+    }
+
+    .steps {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .steps li {
+      margin-bottom: 0.8rem;
+    }
+
+    .note-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 18px;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      background: rgba(245, 158, 11, 0.08);
+      color: #f8fafc;
+      line-height: 1.6;
+    }
+
+    .map-panel {
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+    }
+
+    #demo-map {
+      height: 360px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .map-caption {
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .maps-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      color: #67e8f9;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .maps-link[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-cards,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 1rem, 1140px);
+        padding-top: 0.75rem;
+      }
+
+      .hero-copy,
+      .content,
+      .aside {
+        padding: 1.1rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <article class="panel hero-copy">
+        <div class="eyebrow">Task 6 demo</div>
+        <h1>API key chỉ nằm ở server, bản đồ thật hiển thị bằng OpenStreetMap</h1>
+        <p class="lead">
+          Front-end chỉ gọi endpoint nội bộ. Server giữ API key ở phía sau, còn front-end chỉ nhận dữ liệu đã lọc. Bản đồ và giao diện đều chạy bằng OpenStreetMap.
+        </p>
+
+        <div class="hero-cards">
+          <div class="mini-card">
+            <span>Protection layer</span>
+            <strong>Key không xuất hiện trong source front-end</strong>
+          </div>
+          <div class="mini-card">
+            <span>Server-side only</span>
+            <strong>Key chỉ được dùng ở backend, không trả về trình duyệt</strong>
+          </div>
+          <div class="mini-card">
+            <span>Map layer</span>
+            <strong>OpenStreetMap + Leaflet cho phần bản đồ</strong>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel hero-side">
+        <div class="chip">Demo thực tế</div>
+        <div class="mini-card">
+          <span>Endpoint</span>
+          <strong>/api/geocode?address=...</strong>
+        </div>
+        <div class="mini-card">
+          <span>Kiểm soát</span>
+          <strong>Chỉ trả dữ liệu mô phỏng cần thiết cho client</strong>
+        </div>
+        <div class="mini-card">
+          <span>Minh chứng</span>
+          <strong>Bạn có thể chụp màn hình hoặc quay video khi chạy</strong>
+        </div>
+      </aside>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel content">
+        <h2 class="section-title">Tra cứu địa chỉ qua proxy</h2>
+        <form id="lookup-form">
+          <div>
+            <label for="address">Địa chỉ cần tra cứu</label>
+            <input id="address" name="address" value="Khu phố 6, Linh Trung, Thủ Đức" autocomplete="off">
+          </div>
+          <div class="actions">
+            <button type="submit">Tra cứu qua proxy</button>
+            <a class="link-button" href="/">Tải lại trang</a>
+          </div>
+        </form>
+
+        <div class="status-row">
+          <span id="status-badge" class="status-badge" data-tone="neutral">Chưa gửi yêu cầu</span>
+          <span id="result-count" class="status-badge">0 kết quả</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat">
+            <span>Formatted address</span>
+            <strong id="formatted-address">-</strong>
+          </div>
+          <div class="stat">
+            <span>Server key</span>
+            <strong>Không hiển thị cho front-end</strong>
+          </div>
+          <div class="stat">
+            <span>Coordinates</span>
+            <strong id="coordinates">-</strong>
+          </div>
+        </div>
+
+        <a id="maps-link" class="maps-link" href="#" target="_blank" rel="noreferrer" hidden>Mở vị trí trên OpenStreetMap</a>
+
+        <div class="panel" style="margin-top: 1rem; padding: 1rem; background: rgba(2, 6, 23, 0.2); border-radius: 18px;">
+          <pre id="response-json">{}</pre>
+        </div>
+      </article>
+
+      <aside class="panel aside">
+        <h2 class="section-title">Cách demo hoạt động</h2>
+        <ol class="steps">
+          <li>Người dùng nhập địa chỉ trên front-end.</li>
+          <li>Trang chỉ gọi <code>/api/geocode</code> cùng tham số address.</li>
+          <li>Server đọc <code>GOOGLE_MAPS_API_KEY</code> từ <code>.env</code> và giữ nó ở backend.</li>
+          <li>Server không trả key về trình duyệt mà chỉ gửi dữ liệu mô phỏng cần thiết.</li>
+          <li>Bản đồ ngoài giao diện sử dụng Leaflet + OpenStreetMap, không cần key.</li>
+        </ol>
+
+        <div class="note-box">
+          Demo này không đưa key xuống trình duyệt. Key nằm ở server, front-end chỉ thấy kết quả đã lọc.
+        </div>
+
+        <div style="margin-top: 1rem;">
+          <h3 class="section-title">Request mẫu</h3>
+          <pre>fetch('/api/geocode?address=' + encodeURIComponent(address))
+  .then(res =&gt; res.json())
+  .then(data =&gt; console.log(data));</pre>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel map-panel">
+      <h2 class="section-title">Bản đồ OpenStreetMap</h2>
+      <div id="demo-map"></div>
+      <p class="map-caption">
+        Bản đồ này dùng Leaflet + OpenStreetMap, kèm attribution đúng chuẩn:
+        © <a href="http://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.
+        Cách này không cần Google Maps API key.
+      </p>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const form = document.getElementById('lookup-form');
+    const addressInput = document.getElementById('address');
+    const statusBadge = document.getElementById('status-badge');
+    const resultCount = document.getElementById('result-count');
+    const formattedAddress = document.getElementById('formatted-address');
+    const coordinates = document.getElementById('coordinates');
+    const responseJson = document.getElementById('response-json');
+    const mapsLink = document.getElementById('maps-link');
+    const demoMapCoords = [10.8700088, 106.8004791];
+
+    const demoMap = L.map('demo-map').setView(demoMapCoords, 17);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(demoMap);
+    L.marker(demoMapCoords)
+      .addTo(demoMap)
+      .bindPopup('<b>UIT - Đại học Công nghệ Thông tin</b><br>Bản đồ OpenStreetMap.')
+      .openPopup();
+
+    function setStatus(text, tone) {
+      statusBadge.textContent = text;
+      statusBadge.dataset.tone = tone || 'neutral';
+    }
+
+    function resetResult() {
+      resultCount.textContent = '0 kết quả';
+      formattedAddress.textContent = '-';
+      coordinates.textContent = '-';
+      mapsLink.hidden = true;
+      mapsLink.href = '#';
+    }
+
+    function renderPayload(payload) {
+      const result = payload && payload.result ? payload.result : null;
+      const location = result && result.location ? result.location : null;
+
+      resultCount.textContent = `${payload.result_count || 0} kết quả`;
+      formattedAddress.textContent = result && result.formatted_address ? result.formatted_address : '-';
+      coordinates.textContent = location ? `${location.lat}, ${location.lng}` : '-';
+
+      if (location) {
+        mapsLink.href = `https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=17/${location.lat}/${location.lng}`;
+        mapsLink.hidden = false;
+      } else {
+        mapsLink.hidden = true;
+      }
+
+      responseJson.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+
+      const address = addressInput.value.trim();
+      if (!address) {
+        setStatus('Hãy nhập địa chỉ', 'error');
+        resetResult();
+        responseJson.textContent = JSON.stringify({ ok: false, error: 'Address is required.' }, null, 2);
+        return;
+      }
+
+      setStatus('Đang gọi /api/geocode ...', 'working');
+      responseJson.textContent = JSON.stringify({ ok: true, loading: true, address }, null, 2);
+
+      try {
+        const response = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+        const payload = await response.json();
+
+        if (!response.ok || !payload.ok) {
+          throw new Error(payload.error || `HTTP ${response.status}`);
+        }
+
+        setStatus(`OK · ${payload.provider || payload.status}`, 'success');
+        renderPayload(payload);
+      } catch (error) {
+        setStatus('Lỗi demo', 'error');
+        resetResult();
+        responseJson.textContent = JSON.stringify({ ok: false, error: error.message }, null, 2);
+      }
+    }
+
+    form.addEventListener('submit', handleSubmit);
+    resetResult();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "task6-google-maps-proxy-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sample proxy backend for protecting a Google Maps API key in Task 6",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

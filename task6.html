@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Task 6 - Bảo mật API Key Google Maps</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--bg: #f7f4ee;
+			--bg-alt: #efe7db;
+			--ink: #1f2937;
+			--muted: #6b7280;
+			--accent: #0f766e;
+			--accent-2: #b45309;
+			--card: rgba(255, 255, 255, 0.84);
+			--border: rgba(15, 118, 110, 0.14);
+			--shadow: 0 18px 45px rgba(31, 41, 55, 0.12);
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			font-family: 'Be Vietnam Pro', sans-serif;
+			color: var(--ink);
+			background:
+				radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 32%),
+				radial-gradient(circle at top right, rgba(180, 83, 9, 0.14), transparent 28%),
+				linear-gradient(180deg, var(--bg) 0%, #fff 100%);
+		}
+
+		.hero {
+			position: relative;
+			overflow: hidden;
+			padding: 5rem 0 4rem;
+			background: linear-gradient(135deg, rgba(15, 118, 110, 0.95), rgba(8, 47, 73, 0.94));
+			color: #fff;
+		}
+
+		.hero::before,
+		.hero::after {
+			content: "";
+			position: absolute;
+			border-radius: 999px;
+			opacity: 0.2;
+			pointer-events: none;
+		}
+
+		.hero::before {
+			width: 280px;
+			height: 280px;
+			right: -70px;
+			top: -40px;
+			background: radial-gradient(circle, #fff 0%, transparent 70%);
+		}
+
+		.hero::after {
+			width: 220px;
+			height: 220px;
+			left: -50px;
+			bottom: -70px;
+			background: radial-gradient(circle, #fbbf24 0%, transparent 70%);
+		}
+
+		.hero h1 {
+			font-weight: 800;
+			letter-spacing: -0.03em;
+		}
+
+		.hero .lead {
+			color: rgba(255, 255, 255, 0.88);
+			max-width: 860px;
+		}
+
+		.badge-soft {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4rem;
+			padding: 0.55rem 0.9rem;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.12);
+			border: 1px solid rgba(255, 255, 255, 0.18);
+			color: #fff;
+			font-size: 0.95rem;
+			font-weight: 600;
+		}
+
+		.page-shell {
+			margin-top: -2rem;
+			padding-bottom: 4rem;
+		}
+
+		.section-card {
+			background: var(--card);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 24px;
+			box-shadow: var(--shadow);
+		}
+
+		.section-title {
+			font-size: 1.35rem;
+			font-weight: 800;
+			margin-bottom: 0.75rem;
+		}
+
+		.section-note {
+			color: var(--muted);
+			line-height: 1.75;
+		}
+
+		.solution-card {
+			height: 100%;
+			border-radius: 20px;
+			border: 1px solid rgba(15, 118, 110, 0.12);
+			background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+			box-shadow: 0 12px 28px rgba(31, 41, 55, 0.08);
+		}
+
+		.solution-index {
+			display: inline-flex;
+			width: 44px;
+			height: 44px;
+			align-items: center;
+			justify-content: center;
+			border-radius: 14px;
+			background: linear-gradient(135deg, var(--accent), #14b8a6);
+			color: #fff;
+			font-weight: 800;
+			flex: 0 0 auto;
+		}
+
+		.solution-title {
+			font-size: 1.05rem;
+			font-weight: 800;
+			margin-bottom: 0.35rem;
+		}
+
+		.solution-meta {
+			color: var(--muted);
+			font-size: 0.95rem;
+			line-height: 1.7;
+		}
+
+		.pill {
+			display: inline-block;
+			padding: 0.35rem 0.7rem;
+			border-radius: 999px;
+			background: rgba(15, 118, 110, 0.1);
+			color: var(--accent);
+			font-size: 0.85rem;
+			font-weight: 700;
+		}
+
+		pre {
+			margin: 0;
+			padding: 1rem 1.1rem;
+			border-radius: 16px;
+			background: #0f172a;
+			color: #e2e8f0;
+			overflow: auto;
+			font-size: 0.92rem;
+			line-height: 1.65;
+		}
+
+		code {
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		}
+
+		.step-list li {
+			margin-bottom: 0.65rem;
+			line-height: 1.7;
+		}
+
+		.effect-grid .card {
+			border: 1px solid rgba(180, 83, 9, 0.12);
+			border-radius: 18px;
+			background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 247, 237, 0.98));
+		}
+
+		.footer {
+			color: var(--muted);
+			padding: 0 0 2rem;
+		}
+
+		@media (max-width: 768px) {
+			.hero {
+				padding: 4rem 0 3rem;
+			}
+
+			.page-shell {
+				margin-top: -1.2rem;
+			}
+		}
+	</style>
+</head>
+<body>
+	<section class="hero">
+		<div class="container position-relative">
+			<div class="row justify-content-center">
+				<div class="col-lg-10 text-center">
+					<span class="badge-soft mb-3">Task 6 · Bảo mật API Key Google Maps</span>
+					<h1 class="display-5 mb-3">Đề xuất giải pháp thay cho việc hardcode API key trong mã nguồn</h1>
+					<p class="lead mx-auto mb-0">
+						Khi API key của Google Maps được đặt trực tiếp trong HTML/JavaScript, bất kỳ ai mở DevTools hoặc xem source đều có thể lấy được key.
+						Báo cáo dưới đây trình bày 3 giải pháp khả thi để giảm rủi ro rò rỉ, kèm hướng triển khai và đánh giá hiệu quả.
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<main class="page-shell">
+		<div class="container">
+			<section class="section-card p-4 p-lg-5 mb-4">
+				<h2 class="section-title">1. Vấn đề cần khắc phục</h2>
+				<p class="section-note mb-0">
+					Nếu key của Google Maps được ghi trực tiếp trong mã front-end, người dùng có thể xem toàn bộ mã nguồn và sao chép key đó để gọi API trái phép.
+					Hậu quả thường gặp là tăng chi phí, vượt quota, phát sinh request bất thường và khó truy vết nguồn gốc lạm dụng.
+				</p>
+			</section>
+
+			<section class="mb-4">
+				<div class="row g-4">
+					<div class="col-12 col-lg-4">
+						<article class="solution-card p-4">
+							<div class="d-flex gap-3 align-items-start mb-3">
+								<div class="solution-index">1</div>
+								<div>
+									<div class="pill mb-2">Nên dùng nhất</div>
+									<div class="solution-title">Đưa key sang backend và gọi Google Maps qua API trung gian</div>
+								</div>
+							</div>
+							<p class="solution-meta mb-3">
+								Front-end không gọi trực tiếp Google Maps bằng key thật. Thay vào đó, ứng dụng gọi server riêng của mình,
+								server mới là nơi lưu secret và gửi request đến Google Maps.
+							</p>
+							<ul class="solution-meta mb-0 ps-3">
+								<li>Tạo endpoint như <code>/api/maps</code>, <code>/api/geocode</code> hoặc <code>/api/directions</code>.</li>
+								<li>Lưu API key trong biến môi trường trên server, không commit lên Git.</li>
+								<li>Thêm xác thực người dùng, rate limit và logging để kiểm soát lạm dụng.</li>
+							</ul>
+						</article>
+					</div>
+					<div class="col-12 col-lg-4">
+						<article class="solution-card p-4">
+							<div class="d-flex gap-3 align-items-start mb-3">
+								<div class="solution-index">2</div>
+								<div>
+									<div class="pill mb-2">Dễ triển khai</div>
+									<div class="solution-title">Dùng biến môi trường và tách cấu hình theo môi trường</div>
+								</div>
+							</div>
+							<p class="solution-meta mb-3">
+								Không ghi key cứng trong source. Key được đọc từ file cấu hình như <code>.env</code> ở môi trường local,
+								và từ cấu hình hosting/CI ở môi trường production.
+							</p>
+							<ul class="solution-meta mb-0 ps-3">
+								<li>Local dùng <code>.env</code>, production dùng Secret Manager hoặc biến môi trường của hosting.</li>
+								<li>Tách file cấu hình, ví dụ <code>config.js</code> hoặc <code>appsettings</code>, để quản lý theo môi trường.</li>
+								<li>Kết hợp với giới hạn theo domain để giảm rủi ro nếu key lộ.</li>
+							</ul>
+						</article>
+					</div>
+					<div class="col-12 col-lg-4">
+						<article class="solution-card p-4">
+							<div class="d-flex gap-3 align-items-start mb-3">
+								<div class="solution-index">3</div>
+								<div>
+									<div class="pill mb-2">Tăng lớp bảo vệ</div>
+									<div class="solution-title">Giới hạn key bằng HTTP referrer, API restriction và quota</div>
+								</div>
+							</div>
+							<p class="solution-meta mb-3">
+								Với key dành cho front-end, không thể giấu hoàn toàn, nhưng có thể giảm thiểu rủi ro bằng cách giới hạn nơi được phép dùng key.
+							</p>
+							<ul class="solution-meta mb-0 ps-3">
+								<li>Chỉ cho phép domain của website hiện tại.</li>
+								<li>Chỉ bật các API thật sự cần dùng, ví dụ Maps JavaScript API, Geocoding API.</li>
+								<li>Đặt quota, cảnh báo billing và cơ chế rotate key định kỳ.</li>
+							</ul>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<section class="section-card p-4 p-lg-5 mb-4">
+				<h2 class="section-title">2. Cách thực hiện chi tiết cho từng giải pháp</h2>
+				<div class="row g-4 mt-1">
+					<div class="col-12 col-lg-6">
+						<div class="mb-3">
+							<h3 class="h5 fw-bold mb-2">Giải pháp 1: Backend proxy</h3>
+							<ol class="step-list mb-3 ps-3">
+								<li>Tạo một server nhỏ bằng Node.js, PHP, Python hoặc bất kỳ backend nào mà lớp học đang dùng.</li>
+								<li>Lưu Google Maps API key trong biến môi trường trên server, ví dụ <code>GOOGLE_MAPS_API_KEY</code>.</li>
+								<li>Front-end gửi request đến endpoint của chính mình thay vì gọi thẳng Google Maps.</li>
+								<li>Server nhận request, thêm key ở phía server rồi chuyển tiếp đến Google Maps.</li>
+								<li>Chỉ trả về dữ liệu cần thiết, không trả key về trình duyệt.</li>
+							</ol>
+							<p class="solution-meta mb-0">
+								Độ hiệu quả: <strong>rất cao</strong> vì key không còn nằm trong mã front-end. Nhược điểm là phải có backend và cần quản lý thêm một lớp trung gian.
+							</p>
+						</div>
+					</div>
+					<div class="col-12 col-lg-6">
+						<div class="mb-3">
+							<h3 class="h5 fw-bold mb-2">Giải pháp 2: Biến môi trường</h3>
+							<ol class="step-list mb-3 ps-3">
+								<li>Tách cấu hình ra khỏi mã nguồn chính, không ghi key trực tiếp trong file HTML/JS.</li>
+								<li>Trong môi trường local, dùng file <code>.env</code> để lưu key.</li>
+								<li>Đưa <code>.env</code> vào <code>.gitignore</code> để tránh commit lên repository.</li>
+								<li>Trên hosting, cấu hình key trong phần environment variables của nền tảng deploy.</li>
+								<li>Nếu là front-end tĩnh, vẫn nên kết hợp giới hạn domain để giảm thiểu rủi ro.</li>
+							</ol>
+							<p class="solution-meta mb-0">
+								Độ hiệu quả: <strong>cao ở mức quản trị</strong> vì tránh lộ key qua Git, nhưng nếu ứng dụng vẫn phải hiển thị key trong trình duyệt thì key chưa được bảo vệ hoàn toàn.
+							</p>
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="mb-0">
+							<h3 class="h5 fw-bold mb-2">Giải pháp 3: Giới hạn key theo domain và API</h3>
+							<ol class="step-list mb-3 ps-3">
+								<li>Vào Google Cloud Console, mở phần Credentials.</li>
+								<li>Chọn API key đang dùng và giới hạn HTTP referrer theo domain thật của website.</li>
+								<li>Chỉ bật đúng các API cần dùng, tắt các API không liên quan.</li>
+								<li>Thiết lập quota, billing alert và theo dõi usage theo ngày.</li>
+								<li>Định kỳ thay key nếu có dấu hiệu lộ hoặc sử dụng bất thường.</li>
+							</ol>
+							<p class="solution-meta mb-0">
+								Độ hiệu quả: <strong>trung bình đến cao</strong>. Cách này không giấu được key, nhưng giảm đáng kể thiệt hại nếu key bị sao chép.
+							</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section-card p-4 p-lg-5 mb-4">
+				<h2 class="section-title">3. Mẫu triển khai thực tế đề xuất</h2>
+				<p class="section-note mb-4">
+					Trong bài lab, cách thực tế và thuyết phục nhất là kết hợp <strong>backend proxy</strong> với <strong>biến môi trường</strong> và <strong>domain restriction</strong>.
+					Đây là bản triển khai mẫu có thể đưa vào báo cáo để được cộng điểm.
+				</p>
+
+				<div class="row g-4 align-items-start">
+					<div class="col-12 col-lg-7">
+						<div class="mb-3">
+							<h3 class="h6 fw-bold text-uppercase text-secondary mb-2">Ví dụ cấu trúc triển khai</h3>
+							<pre><code>// Front-end
+fetch('/api/maps?address=KTX+UIT')
+  .then(res =&gt; res.json())
+  .then(data =&gt; console.log(data));
+
+// Back-end
+// 1. Nhận request từ front-end
+// 2. Đọc GOOGLE_MAPS_API_KEY giả từ biến môi trường
+// 3. Trả dữ liệu mô phỏng thay vì gọi Google Maps thật
+// 4. Hiển thị bản đồ bằng Leaflet + OpenStreetMap</code></pre>
+						</div>
+					</div>
+					<div class="col-12 col-lg-5">
+						<div class="card border-0 rounded-4 shadow-sm h-100">
+							<div class="card-body p-4">
+								<h3 class="h6 fw-bold mb-3">Báo cáo bước thực hiện</h3>
+								<ul class="step-list ps-3 mb-0">
+									<li>Tạo backend riêng để nhận và xử lý request.</li>
+									<li>Di chuyển API key sang biến môi trường, nhưng chỉ dùng key giả trong demo.</li>
+									<li>Mô phỏng giới hạn domain; nếu triển khai thật thì áp dụng trên Google Cloud.</li>
+									<li>Kiểm tra lại bằng DevTools để xác nhận key không còn hiển thị trong source front-end.</li>
+									<li>Ghi lại ảnh chụp màn hình hoặc quay video demo để minh chứng.</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section-card p-4 p-lg-5 mb-4 effect-grid">
+				<h2 class="section-title">4. Đánh giá độ hiệu quả</h2>
+				<div class="row g-3">
+					<div class="col-12 col-md-4">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Backend proxy</h3>
+							<p class="mb-0 section-note">Hiệu quả cao nhất vì key không nằm ở trình duyệt. Phù hợp cho hệ thống thật và có khả năng mở rộng tốt.</p>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Biến môi trường</h3>
+							<p class="mb-0 section-note">Giúp tránh lộ key qua source code và Git, nhưng vẫn cần kết hợp với backend hoặc restriction để an toàn hơn.</p>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Domain restriction</h3>
+							<p class="mb-0 section-note">Rất đáng làm cho API key dùng ở front-end vì giảm thiệt hại nếu key bị lộ, dù không thể che giấu hoàn toàn.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section-card p-4 p-lg-5 mb-4">
+				<h2 class="section-title">5. Đã hiện thực hóa giải pháp 1</h2>
+				<p class="section-note mb-4">
+					Mình đã tạo một demo trong thư mục <strong>task6-demo</strong>. Front-end chỉ gọi <code>/api/geocode</code>, còn <code>GOOGLE_MAPS_API_KEY</code> được giữ ở backend và không trả về trình duyệt. Bản đồ thực tế hiển thị bằng OpenStreetMap.
+				</p>
+				<div class="row g-3">
+					<div class="col-12 col-lg-4">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Các file chính</h3>
+							<ul class="solution-meta ps-3 mb-0">
+								<li><a href="task6-demo/server.js">task6-demo/server.js</a></li>
+								<li><a href="task6-demo/public/index.html">task6-demo/public/index.html</a></li>
+								<li><a href="task6-demo/package.json">task6-demo/package.json</a></li>
+								<li><a href="task6-demo/.env.example">task6-demo/.env.example</a></li>
+								<li><a href="task6-demo/.gitignore">task6-demo/.gitignore</a></li>
+							</ul>
+						</div>
+					</div>
+					<div class="col-12 col-lg-5">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Cách chạy</h3>
+							<pre><code>cd task6-demo
+	copy .env.example .env
+	npm start</code></pre>
+							<p class="small text-muted mb-0 mt-3">Sau đó mở http://localhost:3000 và nhập một địa chỉ để xem dữ liệu mô phỏng cùng bản đồ OpenStreetMap.</p>
+						</div>
+					</div>
+					<div class="col-12 col-lg-3">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Đã áp dụng</h3>
+							<p class="solution-meta mb-0">Key chỉ nằm ở server, dữ liệu mô phỏng, OpenStreetMap, biến môi trường, origin guard và giới hạn tần suất request đã được cài trong demo.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<footer class="footer text-center">
+				<p class="mb-1 fw-semibold">Kết luận: Không nên hardcode API key trực tiếp trong mã nguồn.</p>
+				<p class="mb-0">Giải pháp tốt nhất là đưa key về backend, kết hợp biến môi trường và giới hạn quyền sử dụng để giảm rủi ro tối đa.</p>
+			</footer>
+		</div>
+	</main>
+</body>
+</html>
