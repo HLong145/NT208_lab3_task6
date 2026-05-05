@@ -439,9 +439,45 @@ fetch('/api/maps?address=KTX+UIT')
 				</div>
 			</section>
 
+			<section class="section-card p-4 p-lg-5 mb-4">
+				<h2 class="section-title">6. Đã hiện thực hóa giải pháp 2</h2>
+				<p class="section-note mb-4">
+					Mình cũng tạo một demo riêng trong thư mục <strong>task6-demo/task6-demo-2</strong> để minh hoạ <strong>Giải pháp 2: Biến môi trường</strong>.
+					Server này chỉ trả về trạng thái cấu hình an toàn (không bao giờ gửi secret về trình duyệt) và cung cấp endpoint kiểm tra domain restriction.
+				</p>
+				<div class="row g-3">
+					<div class="col-12 col-lg-4">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Các file chính</h3>
+							<ul class="solution-meta ps-3 mb-0">
+								<li><a href="task6-demo/task6-demo-2">task6-demo/task6-demo-2</a> (server)</li>
+								<li><a href="task6-demo/task6-demo-2.env.example">task6-demo/task6-demo-2.env.example</a></li>
+								<li><a href="task6-demo/task6-demo-2.env">task6-demo/task6-demo-2.env</a> (local)</li>
+								<li><a href="task6-demo/.gitignore">task6-demo/.gitignore</a> (include task6-demo-2.env)</li>
+							</ul>
+						</div>
+					</div>
+					<div class="col-12 col-lg-5">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Cách chạy</h3>
+							<pre><code>cd task6-demo
+copy task6-demo-2.env.example task6-demo-2.env
+node task6-demo-2</code></pre>
+							<p class="small text-muted mb-0 mt-3">Sau đó mở http://localhost:3001 để xem UI hiển thị trạng thái cấu hình, kiểm tra domain, và API endpoints.</p>
+						</div>
+					</div>
+					<div class="col-12 col-lg-3">
+						<div class="card h-100 p-3">
+							<h3 class="h6 fw-bold mb-2">Đã áp dụng</h3>
+							<p class="solution-meta mb-0">Biến môi trường từ `.env`, config tách riêng, không hardcode key, kiểm tra origin, xác nhận key được cấu hình an toàn.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
 			<footer class="footer text-center">
 				<p class="mb-1 fw-semibold">Kết luận: Không nên hardcode API key trực tiếp trong mã nguồn.</p>
-				<p class="mb-0">Giải pháp tốt nhất là đưa key về backend, kết hợp biến môi trường và giới hạn quyền sử dụng để giảm rủi ro tối đa.</p>
+				<p class="mb-0">Giải pháp tốt nhất là kết hợp: <strong>Backend proxy</strong> (Giải pháp 1) để giữ key an toàn + <strong>Biến môi trường</strong> (Giải pháp 2) để tránh commit secret + <strong>Domain restriction</strong> (Giải pháp 3) để giảm rủi ro nếu key lộ.</p>
 			</footer>
 		</div>
 	</main>

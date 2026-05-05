@@ -1,3 +1,4 @@
 node_modules/
 .env
+task6-demo-2.env
 *.log
